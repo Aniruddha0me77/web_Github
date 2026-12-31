@@ -1,8 +1,6 @@
 'use client'
 
-import { upload } from '@vercel/blob/client'
 import { useCallback, useState } from 'react'
-import { fetchJson } from './types'
 
 export type UploadItem = {
   key: string
@@ -10,6 +8,39 @@ export type UploadItem = {
   progress: number
   status: 'uploading' | 'done' | 'error'
   error?: string
+}
+
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+
+function sendFile(file: File, folderId: string | null, onProgress: (percent: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('name', file.name)
+    if (folderId) form.append('folderId', folderId)
+
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', '/api/upload')
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.min(99, (event.loaded / event.total) * 100))
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve()
+        return
+      }
+      let message = 'Upload failed.'
+      try {
+        const data = JSON.parse(xhr.responseText) as { error?: string }
+        if (data.error) message = data.error
+      } catch {
+        // keep the generic message
+      }
+      reject(new Error(message))
+    }
+    xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'))
+    xhr.send(form)
+  })
 }
 
 export function useUploads(userId: string, onUploaded: () => void) {
@@ -36,20 +67,15 @@ export function useUploads(userId: string, onUploaded: () => void) {
 
       await Promise.all(
         queued.map(async ({ file, key }) => {
+          if (file.size > MAX_UPLOAD_BYTES) {
+            patch(key, {
+              status: 'error',
+              error: 'Larger than 100 MB. Free hosting does not allow bigger files.',
+            })
+            return
+          }
           try {
-            const safeName = file.name.replace(/[^\w.\- ]+/g, '_').slice(-120) || 'file'
-            const blob = await upload(`users/${userId}/${safeName}`, file, {
-              access: 'private',
-              handleUploadUrl: '/api/upload',
-              multipart: file.size > 50 * 1024 * 1024,
-              contentType: file.type || undefined,
-              onUploadProgress: ({ percentage }) => patch(key, { progress: percentage }),
-            })
-            await fetchJson('/api/files', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pathname: blob.pathname, name: file.name, folderId }),
-            })
+            await sendFile(file, folderId, (percent) => patch(key, { progress: percent }))
             patch(key, { status: 'done', progress: 100 })
             onUploaded()
           } catch (error) {

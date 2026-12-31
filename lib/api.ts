@@ -7,6 +7,16 @@ export function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status })
 }
 
+export function isSameOrigin(request: Request) {
+  const origin = request.headers.get('origin')
+  if (!origin) return true
+  try {
+    return new URL(origin).host === request.headers.get('host')
+  } catch {
+    return false
+  }
+}
+
 export async function withUser(
   handler: (user: SessionUser) => Promise<Response>,
 ): Promise<Response> {
@@ -18,12 +28,6 @@ export async function withUser(
     if (error instanceof ConfigError) return jsonError(error.message, 503)
     console.error('[api]', error)
     return jsonError('Something went wrong.', 500)
-  }
-}
-
-export function requireBlobToken() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    throw new ConfigError('BLOB_READ_WRITE_TOKEN is not set. Add your Blob store token in Vars.')
   }
 }
 

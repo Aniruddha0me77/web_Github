@@ -8,17 +8,18 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const sora = Sora({ subsets: ['latin'], variable: '--font-sora' })
 
 export const metadata: Metadata = {
-  title: 'My Drive — Private cloud storage',
+  title: 'Private-Cloud',
   description:
     'A private cloud drive with Gmail verification, folders, uploads of any file type, in-browser previews and live presence.',
   generator: 'v0.app',
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/brand-favicon.ico', sizes: 'any' },
+      { url: '/brand-icon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/brand-icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/brand-icon-512.png', type: 'image/png', sizes: '512x512' },
     ],
-    apple: '/apple-icon.png',
+    apple: [{ url: '/brand-apple-180.png', type: 'image/png', sizes: '180x180' }],
   },
 }
 

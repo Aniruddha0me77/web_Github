@@ -1,0 +1,4 @@
+siteId: 3f6c1a52-9d84-4e2b-b1a7-7c5e2d9f4a60
+name: Private-Cloud
+preview: https://private-cloud-oi16z3-preview.freebuff.site
+production: https://private-cloud.freebuff.site

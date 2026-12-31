@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
-import { cleanName, jsonError, withUser } from '@/lib/api'
+import { cleanName, isSameOrigin, jsonError, withUser } from '@/lib/api'
 import { db } from '@/lib/db'
 import { isUuid } from '@/lib/security'
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return jsonError('Forbidden.', 403)
   return withUser(async (user) => {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
     const name = cleanName(body?.name, 80)
@@ -17,11 +18,16 @@ export async function POST(request: Request) {
       if (owned.length === 0) return jsonError('Parent folder not found.', 404)
     }
     const duplicate = await sql`SELECT 1 FROM folders WHERE user_id = ${user.id}
-      AND parent_id IS NOT DISTINCT FROM ${parentId} AND lower(name) = lower(${name})`
+      AND parent_id IS ${parentId} AND lower(name) = lower(${name})`
     if (duplicate.length > 0) return jsonError('A folder with that name already exists here.', 409)
 
-    const rows = await sql`INSERT INTO folders (user_id, parent_id, name)
-      VALUES (${user.id}, ${parentId}, ${name}) RETURNING id, name, created_at`
-    return NextResponse.json(rows[0], { status: 201 })
+    const id = crypto.randomUUID()
+    const createdAt = Date.now()
+    await sql`INSERT INTO folders (id, user_id, parent_id, name, created_at)
+      VALUES (${id}, ${user.id}, ${parentId}, ${name}, ${createdAt})`
+    return NextResponse.json(
+      { id, name, created_at: new Date(createdAt).toISOString() },
+      { status: 201 },
+    )
   })
 }

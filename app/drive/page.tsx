@@ -4,7 +4,7 @@ import { DriveShell } from '@/components/drive/drive-shell'
 import { ConfigError } from '@/lib/db'
 import { getSessionUser } from '@/lib/session'
 
-export const metadata: Metadata = { title: 'My Drive' }
+export const metadata: Metadata = { title: 'Private-Cloud' }
 
 export default async function DrivePage() {
   let user

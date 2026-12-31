@@ -4,7 +4,6 @@ import { ChevronRight, FolderPlus, HardDrive, LogOut, Upload, X } from 'lucide-r
 import { useCallback, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import useSWR from 'swr'
 import { signOut } from '@/app/actions/auth'
-import { BrandMark } from '@/components/brand-mark'
 import type { SessionUser } from '@/lib/session'
 import { FileCard, FolderCard } from './drive-items'
 import { FileViewer } from './file-viewer'
@@ -72,7 +71,6 @@ export function DriveShell({ user }: { user: SessionUser }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 px-3 pt-3 md:px-6">
         <div className="glass glass-strong mx-auto flex max-w-7xl flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
-          <BrandMark />
           <div className="ml-auto flex items-center gap-3">
             <PresencePill />
             <span className="hidden text-sm text-muted-foreground md:inline">
@@ -112,7 +110,7 @@ export function DriveShell({ user }: { user: SessionUser }) {
                     onClick={() => setFolderId(null)}
                     className="rounded-lg px-2 py-1 font-medium hover:bg-muted"
                   >
-                    My drive
+                    Private-Cloud
                   </button>
                 </li>
                 {data?.breadcrumbs.map((crumb) => (

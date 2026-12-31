@@ -1,11 +1,10 @@
-# My Drive — Private Cloud Storage
+# Private-Cloud
 
 Liquid-glass cloud drive built with **Next.js 16 (App Router)**, **React 19**, **TypeScript** and **Tailwind CSS v4**.
 
 ## Features
 
-- Sign up with Gmail, name and a shared access password (set by you)
-- Log in with name + Gmail and a one-time code sent by email (2-step verification, no password)
+- Sign in with Google (Gmail) through Firebase Authentication — no passwords or codes to type
 - File manager with folders, uploads of any file type, downloads
 - In-browser preview for images, video, audio and PDFs
 - Live count of people currently signed in
@@ -13,9 +12,11 @@ Liquid-glass cloud drive built with **Next.js 16 (App Router)**, **React 19**, *
 
 ## Setup
 
+The site runs on Freebuff Sites (Cloudflare Workers) with its own D1 database (`DB`) and R2 file storage (`FILES`). No other database or storage keys are needed.
+
 1. Install dependencies: `pnpm install`
-2. Copy `.env.example` to `.env.local` and fill in every value
-3. Start the dev server: `pnpm dev`, then open http://localhost:3000
+2. Copy `.env.example` to `.env.local` and fill in the Firebase values
+3. Build for Sites (`sites_setup prepare_next`), then run `pnpm exec wrangler dev --config freebuff.wrangler.jsonc`
 
 Database tables are created automatically on first request.
 
@@ -23,21 +24,18 @@ Database tables are created automatically on first request.
 
 | Name | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Postgres connection string (Neon recommended) |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for file storage |
-| `RESEND_API_KEY` | Resend API key for sending verification codes |
-| `EMAIL_FROM` | Sender address, e.g. `My Drive <drive@yourdomain.com>` (optional) |
-| `SIGNUP_PASSWORD` | The shared access password everyone uses to create an account |
+| `NEXT_PUBLIC_FIREBASE_*` | Firebase web app settings (6 values from Project settings → Your apps) |
+
 
 ## Folder structure
 
 ```
 app/
-  actions/auth.ts            Sign-up, login and code-verification server actions
+  actions/auth.ts            Google sign-in and sign-out server actions
   api/drive/                 List folders and files
   api/folders/               Create, rename, delete folders
   api/files/                 File metadata, delete, streaming content
-  api/upload/                Upload handler (Vercel Blob)
+  api/upload/                Upload handler (R2 file storage)
   api/presence/              Live signed-in user count
   drive/page.tsx             File manager page (protected)
   page.tsx                   Login / create account page
@@ -48,9 +46,10 @@ components/
   fluid-background.tsx       Animated WebGL background
   brand-mark.tsx             Pentagon logo
 lib/
-  db.ts                      Postgres client and schema
+  db.ts                      D1 database helper and schema
+  cloudflare.ts              D1 / R2 binding access
   session.ts                 Cookie sessions
   security.ts                Hashing and code helpers
-  email.ts                   Verification email sender
+  email.ts                   (removed — Firebase handles sign-in)
   api.ts                     Shared API route helpers
 ```
